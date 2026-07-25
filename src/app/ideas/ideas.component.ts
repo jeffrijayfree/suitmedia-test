@@ -75,10 +75,18 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.pageNumber < 2) {
       this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
       this._renderer.setAttribute(document.getElementById("frstBtn"), "disabled", "true");
+      this._renderer.addClass(document.getElementById("prevBtn"), "text-gray-400");
+      this._renderer.addClass(document.getElementById("frstBtn"), "text-gray-400");
+      this._renderer.addClass(document.getElementById("prevBtn"), "hover:cursor-not-allowed");
+      this._renderer.addClass(document.getElementById("frstBtn"), "hover:cursor-not-allowed");
     }
     if (this.pageNumber > this.maxPage - 1) {
       this._renderer.setAttribute(document.getElementById("nextBtn"), "disabled", "true");
       this._renderer.setAttribute(document.getElementById("lastBtn"), "disabled", "true");
+      this._renderer.addClass(document.getElementById("nextBtn"), "text-gray-400");
+      this._renderer.addClass(document.getElementById("lastBtn"), "text-gray-400");
+      this._renderer.addClass(document.getElementById("nextBtn"), "hover:cursor-not-allowed");
+      this._renderer.addClass(document.getElementById("lastBtn"), "hover:cursor-not-allowed");
     }
     this.getPosts();
   }
