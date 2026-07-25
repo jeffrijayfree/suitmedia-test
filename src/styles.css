@@ -1,0 +1,7 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import 'tailwindcss';
+
+div.clipped-banner {
+  clip-path: polygon(0 0, 0 480px, 1280px 320px, 1280px 0);
+}
