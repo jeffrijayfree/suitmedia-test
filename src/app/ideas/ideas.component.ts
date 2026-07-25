@@ -1,11 +1,10 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, inject, ViewChildren, QueryList, ElementRef, signal, WritableSignal, Signal, computed } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, inject, ViewChildren, QueryList, ElementRef, Renderer2, RendererFactory2 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { TransitionService } from '../transition.service';
 import { Observable } from 'rxjs';
-// import axios from 'axios';
 
 @Component({
   selector: 'app-ideas',
@@ -19,19 +18,67 @@ import { Observable } from 'rxjs';
   styleUrl: './ideas.component.css'
 })
 export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
-  pageSize: WritableSignal<number> = signal(10);
-  pageNumber: WritableSignal<number> = signal(1);
-  sort: WritableSignal<string> = signal("-published_at");
-  maxPage: Signal<number> = computed(() => 100 / this.pageSize());
+  pageSize: number = 10;
+  pageNumber: number = 1;
+  sort: string = "-published_at";
+  maxPage: number = 100 / this.pageSize;
   items: string[] = Array(100);
+  pages: number[] = [1, 2, 3, 4, 5];
 
   @ViewChildren('slideFade')
   private transRefs?: QueryList<ElementRef>;
 
-  constructor(private transitionService: TransitionService, private http: HttpClient) { }
+  private _renderer: Renderer2;
+
+  constructor(
+    private transitionService: TransitionService,
+    private http: HttpClient,
+    private _rendererFactory: RendererFactory2
+  ) { 
+    let storageItem = sessionStorage.getItem("pageSize");
+    if (storageItem) {
+      this.pageSize = parseInt(storageItem);
+    }  else {
+      sessionStorage.setItem("pageSize", String(this.pageSize));
+    }
+    storageItem = sessionStorage.getItem("pageNumber");
+    if (storageItem) {
+      this.pageNumber = parseInt(storageItem);
+    } else {
+      sessionStorage.setItem("pageNumber", String(this.pageNumber));
+    }
+    storageItem = sessionStorage.getItem("sort");
+    if (storageItem) {
+      this.sort = storageItem;
+    } else {
+      sessionStorage.setItem("sort", String(this.sort));
+    }
+    storageItem = sessionStorage.getItem("maxPage");
+    if (storageItem) {
+      this.maxPage = parseInt(storageItem);
+    } else {
+      sessionStorage.setItem("maxPage", String(this.maxPage));
+    }
+    if (this.pageNumber < 3) {
+      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => i + 1);
+    } else if (this.pageNumber > this.maxPage - 2) {
+      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => this.maxPage - (4 - i));
+    } else {
+      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => this.pageNumber + i - 2);
+    }
+    this._renderer = this._rendererFactory.createRenderer(null, null);
+    console.log(this.pageNumber);
+    console.log(this.maxPage);
+  }
 
   ngOnInit() {
     this.transitionService.createObserver();
+    if (this.pageNumber < 2) {
+      this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
+    }
+    if (this.pageNumber > this.maxPage - 1) {
+      this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
+    }
     this.getPosts();
   }
 
@@ -68,21 +115,27 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.http.get<string[]>(`https://suitmedia-backend.suitdev.com/api/ideas?page[number]=1&page[size]=10&append[]=small_image&append[]=medium_image&sort=-published_at`)
   }
 
-  // onChange() {
-  //   this.maxPage = 100 / this.pageSize;
-  //   this.pageNumber = 1;
-  //   this.items = Array(this.pageSize);
-  // }
+  onChange() {
+    this.maxPage = 100 / this.pageSize;
+    this.pageNumber = 1;
+    sessionStorage.setItem("maxPage", String(this.maxPage));
+    sessionStorage.setItem("pageNumber", String(this.pageNumber));
+    sessionStorage.setItem("pageSize", String(this.pageSize));
+    sessionStorage.setItem("sort", this.sort);
+    location.reload();
+  }
 
   prevPage() {
-    if (this.pageNumber() > 1) {
-      this.pageNumber.update((value) => value - 1);
+    if (this.pageNumber > 1) {
+      sessionStorage.setItem("pageNumber", String(this.pageNumber - 1));
     }
+    location.reload();
   }
 
   nextPage() {
-    if (this.pageNumber() < this.maxPage()) {
-      this.pageNumber.update((value) => value + 1);
+    if (this.pageNumber < this.maxPage) {
+      sessionStorage.setItem("pageNumber", String(this.pageNumber + 1));
     }
+    location.reload();
   }
 }
