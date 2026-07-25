@@ -5,3 +5,16 @@
 div.clipped-banner {
   clip-path: polygon(0 0, 0 480px, 1280px 320px, 1280px 0);
 }
+
+.slide-from-btm {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition-property: opacity, transform, translate, scale, rotate;
+  transition-duration: 1s;
+}
+
+.in-view {
+  opacity: 1;
+  transform: translateX(0);
+  transform: translateY(0);
+}

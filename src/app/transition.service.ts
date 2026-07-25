@@ -5,7 +5,7 @@ import { Injectable, QueryList, ElementRef, Renderer2, RendererFactory2 } from '
 })
 export class TransitionService {
   // observer options
-  rootMargin: string = '-96px';
+  rootMargin: string = '0px';
   threshold: number = 0;
 
   private _observer: IntersectionObserver | null = null;

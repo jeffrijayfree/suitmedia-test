@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, inject, ViewChildren, QueryList, ElementRef, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, inject, ViewChildren, QueryList, ElementRef, signal, WritableSignal, Signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -19,9 +19,11 @@ import { Observable } from 'rxjs';
   styleUrl: './ideas.component.css'
 })
 export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
-  pageSize: number = 10;
-  pageNumber: number = 1;
-  sort: string = "-published_at";
+  pageSize: WritableSignal<number> = signal(10);
+  pageNumber: WritableSignal<number> = signal(1);
+  sort: WritableSignal<string> = signal("-published_at");
+  maxPage: Signal<number> = computed(() => 100 / this.pageSize());
+  items: string[] = Array(100);
 
   @ViewChildren('slideFade')
   private transRefs?: QueryList<ElementRef>;
@@ -64,5 +66,23 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
 
   public getPosts(): Observable<string[]> {
     return this.http.get<string[]>(`https://suitmedia-backend.suitdev.com/api/ideas?page[number]=1&page[size]=10&append[]=small_image&append[]=medium_image&sort=-published_at`)
+  }
+
+  // onChange() {
+  //   this.maxPage = 100 / this.pageSize;
+  //   this.pageNumber = 1;
+  //   this.items = Array(this.pageSize);
+  // }
+
+  prevPage() {
+    if (this.pageNumber() > 1) {
+      this.pageNumber.update((value) => value - 1);
+    }
+  }
+
+  nextPage() {
+    if (this.pageNumber() < this.maxPage()) {
+      this.pageNumber.update((value) => value + 1);
+    }
   }
 }

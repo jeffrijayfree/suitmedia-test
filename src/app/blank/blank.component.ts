@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, OnDestroy, inject, ViewChildren, QueryList, ElementRef, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, OnDestroy, ViewChildren, QueryList, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { TransitionService } from '../transition.service';
@@ -6,10 +6,7 @@ import { TransitionService } from '../transition.service';
 @Component({
   selector: 'app-blank',
   standalone: true,
-  imports: [
-    CommonModule,
-    NavbarComponent
-  ],
+  imports: [CommonModule, NavbarComponent],
   templateUrl: './blank.component.html',
   styleUrl: './blank.component.css'
 })
