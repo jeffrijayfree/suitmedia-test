@@ -68,16 +68,17 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this._renderer = this._rendererFactory.createRenderer(null, null);
     console.log(this.pageNumber);
-    console.log(this.maxPage);
   }
 
   ngOnInit() {
     this.transitionService.createObserver();
     if (this.pageNumber < 2) {
       this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
+      this._renderer.setAttribute(document.getElementById("frstBtn"), "disabled", "true");
     }
     if (this.pageNumber > this.maxPage - 1) {
-      this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
+      this._renderer.setAttribute(document.getElementById("nextBtn"), "disabled", "true");
+      this._renderer.setAttribute(document.getElementById("lastBtn"), "disabled", "true");
     }
     this.getPosts();
   }
@@ -88,6 +89,7 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.transitionService.startObserving(this.transRefs);
+    this._renderer.addClass(document.getElementById(`pageNo${this.pageNumber}`), "active-page");
   }
 
   ngOnDestroy() {
@@ -136,6 +138,21 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.pageNumber < this.maxPage) {
       sessionStorage.setItem("pageNumber", String(this.pageNumber + 1));
     }
+    location.reload();
+  }
+
+  frstPage() {
+    sessionStorage.setItem("pageNumber", "1");
+    location.reload();
+  }
+
+  lastPage() {
+    sessionStorage.setItem("pageNumber", String(this.maxPage));
+    location.reload();
+  }
+
+  changePage(pageNumber: number) {
+    sessionStorage.setItem("pageNumber", String(pageNumber));
     location.reload();
   }
 }

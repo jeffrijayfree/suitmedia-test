@@ -18,3 +18,8 @@ div.clipped-banner {
   transform: translateX(0);
   transform: translateY(0);
 }
+
+.active-page {
+  background-color: var(--color-orange-500);
+  color: var(--color-white);
+}
