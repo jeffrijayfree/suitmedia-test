@@ -4,7 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { TransitionService } from '../transition.service';
-import { Observable } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-ideas',
@@ -21,8 +21,9 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
   pageSize: number = 10;
   pageNumber: number = 1;
   sort: string = "-published_at";
-  maxPage: number = 100 / this.pageSize;
-  items: string[] = Array(100);
+  items: string[] = Array(this.pageSize);
+  total: number = 100;
+  maxPage: number = this.total / this.pageSize;
   pages: number[] = [1, 2, 3, 4, 5];
 
   @ViewChildren('slideFade')
@@ -34,7 +35,7 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     private transitionService: TransitionService,
     private http: HttpClient,
     private _rendererFactory: RendererFactory2
-  ) { 
+  ) {
     let storageItem = sessionStorage.getItem("pageSize");
     if (storageItem) {
       this.pageSize = parseInt(storageItem);
@@ -59,18 +60,25 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     } else {
       sessionStorage.setItem("maxPage", String(this.maxPage));
     }
-    if (this.pageNumber < 3) {
-      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => i + 1);
-    } else if (this.pageNumber > this.maxPage - 2) {
-      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => this.maxPage - (4 - i));
-    } else {
-      this.pages = Array(Math.min(5, 100/this.pageSize)).fill(0).map((_, i) => this.pageNumber + i - 2);
-    }
     this._renderer = this._rendererFactory.createRenderer(null, null);
-    console.log(this.pageNumber);
   }
 
   ngOnInit() {
+    // try {
+    //   const response = await this.getPosts(this.pageNumber, this.pageSize, this.sort);
+    //   this.items = response?.data;
+    //   this.maxPage = response?.meta.last_page;
+    //   this.total = response?.meta.total;
+    // } catch (error) {
+    //   console.error('Error fetching data:', error);
+    // }
+    if (this.pageNumber < 3) {
+      this.pages = Array(Math.min(5, this.maxPage)).fill(0).map((_, i) => i + 1);
+    } else if (this.pageNumber > this.maxPage - 2) {
+      this.pages = Array(Math.min(5, this.maxPage)).fill(0).map((_, i) => this.maxPage - (4 - i));
+    } else {
+      this.pages = Array(Math.min(5, this.maxPage)).fill(0).map((_, i) => this.pageNumber + i - 2);
+    }
     this.transitionService.createObserver();
     if (this.pageNumber < 2) {
       this._renderer.setAttribute(document.getElementById("prevBtn"), "disabled", "true");
@@ -88,7 +96,6 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
       this._renderer.addClass(document.getElementById("nextBtn"), "hover:cursor-not-allowed");
       this._renderer.addClass(document.getElementById("lastBtn"), "hover:cursor-not-allowed");
     }
-    this.getPosts();
   }
 
   ngAfterViewInit() {
@@ -104,25 +111,9 @@ export class IdeasComponent implements OnInit, AfterViewInit, OnDestroy {
     this.transitionService.stopObserving();
   }
 
-  // getPost() {
-  //   const getPostAxios = async () => {
-  //     try {
-  //       const response = await axios({
-  //         method: 'GET',
-  //         url: 'https://suitmedia-backend.suitdev.com/api/ideas?page[number]=1&page[size]=10&append[]=small_image&append[]=medium_image&sort=-published_at'
-  //       });
-  //       console.log(response.data);
-  //     }
-  //     catch (err) {
-  //       console.log(err);
-  //     }
-  //   }
-
-  //   getPostAxios();
-  // }
-
-  public getPosts(): Observable<string[]> {
-    return this.http.get<string[]>(`https://suitmedia-backend.suitdev.com/api/ideas?page[number]=1&page[size]=10&append[]=small_image&append[]=medium_image&sort=-published_at`)
+  getPosts(pageNumber: number, pageSize: number, sort: string) {
+    return this.http.get<any>(`https://suitmedia-backend.suitdev.com/api/ideas?page[number]=${pageNumber}&page[size]=${pageSize}&append[]=small_image&append[]=medium_image&sort=${sort}`)
+    .toPromise();
   }
 
   onChange() {
